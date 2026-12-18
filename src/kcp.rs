@@ -453,7 +453,7 @@ impl<Output> Kcp<Output> {
                     return Ok(segment.data.len());
                 }
 
-                if self.rcv_queue.len() < (segment.frg + 1) as usize {
+                if self.rcv_queue.len() < segment.frg as usize + 1 {
                     return Err(Error::ExpectingFragment);
                 }
 

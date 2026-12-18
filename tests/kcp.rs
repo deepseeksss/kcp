@@ -392,4 +392,26 @@ mod tests {
     fn kcp_massive_lost_fast() {
         run(TestMode::Fast, 1000, 50);
     }
+
+    #[test]
+    fn peeksize_rejects_frg_overflow() {
+        let mut kcp = Kcp::new(0x1122_3344, Vec::<u8>::new());
+        let pkt: [u8; 25] = [
+            0x44, 0x33, 0x22, 0x11, // conv
+            81, 255, // cmd = PUSH, frg
+            0xff, 0xff, // wnd
+            0, 0, 0, 0, // ts
+            0, 0, 0, 0, // sn
+            0, 0, 0, 0, // una
+            1, 0, 0, 0, // len
+            b'x',
+        ];
+
+        kcp.input(&pkt).unwrap();
+
+        assert!(matches!(
+            kcp.peeksize(),
+            Err(kcp::Error::ExpectingFragment)
+        ));
+    }
 }
